@@ -187,8 +187,10 @@ enum JumpURL {
 
 	/// Extracts the first `http(s)://…` token from text that may hold more than a link.
 	private static func firstURL(in text: String) -> String? {
-		let lowercased = text.lowercased()
-		guard let start = ["https://", "http://"].compactMap({ lowercased.range(of: $0)?.lowerBound }).min()
+		guard
+			let start = ["https://", "http://"].compactMap({
+				text.range(of: $0, options: .caseInsensitive)?.lowerBound
+			}).min()
 		else { return nil }
 
 		let terminators: Set<Character> = [" ", "\n", "\r", "\t", "<", ">", "\"", "'", "`", "]", ")", ","]
