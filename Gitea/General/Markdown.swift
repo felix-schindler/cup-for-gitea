@@ -31,12 +31,20 @@ struct Markdown: View {
 		case .raw:
 			CodeTextView(content, language: "markdown", colorScheme: colorScheme)
 		case .rendered:
-			StructuredText(markdown: content)
-				.textual.structuredTextStyle(.gitHub)
-				.textual.textSelection(.enabled)
+			structured
 		case .html:
-			HTMLMarkdown(content)
+			if content.contains("<") {
+				HTMLMarkdown(content)
+			} else {
+				structured
+			}
 		}
+	}
+
+	private var structured: some View {
+		StructuredText(markdown: content)
+			.textual.structuredTextStyle(.gitHub)
+			.textual.textSelection(.enabled)
 	}
 }
 
