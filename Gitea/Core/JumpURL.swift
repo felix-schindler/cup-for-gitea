@@ -30,54 +30,11 @@ enum JumpRoute: Hashable {
 	case tree(ref: String, path: String?)
 }
 
-extension JumpTarget {
-	var describeTarget: String {
-		switch self {
-		case .namespace(let name):
-			return "“\(name)”"
-		case .repository(let owner, let repo):
-			return "Repository “\(owner)/\(repo)”"
-		case .issue(let owner, let repo, let index):
-			return "Repository “\(owner)/\(repo)” → issue #\(index)"
-		case .pullRequest(let owner, let repo, let index):
-			return "Repository “\(owner)/\(repo)” → pull request #\(index)"
-		case .route(let owner, let repo, let route):
-			return "“\(owner)/\(repo)” → \(route.describeTarget)"
-		}
-	}
-}
-
-extension JumpRoute {
-	var describeTarget: String {
-		switch self {
-		case .issues:
-			return "issues"
-		case .pulls:
-			return "pull requests"
-		case .releases(let tag):
-			return tag.map { "release “\($0)”" } ?? "releases"
-		case .actions:
-			return "actions"
-		case .run(let id):
-			return "workflow run #\(id)"
-		case .commits(let ref):
-			return "commits on “\(ref)”"
-		case .commit(let sha):
-			return "commit \(sha)"
-		case .tree(let ref, let path):
-			if let path {
-				return "file “\(path)” on “\(ref)”"
-			}
-			return "repository at “\(ref)”"
-		}
-	}
-}
-
 enum JumpURLError: Error, Equatable {
 	case emptyClipboard
 	case notALink(raw: String)
 	case wrongHost(urlHost: String, expectedHost: String)
-	case nothingToOpen(raw: String, host: String)
+	case nothingToOpen(host: String)
 
 	var title: LocalizedStringResource {
 		switch self {
@@ -98,7 +55,7 @@ enum JumpURLError: Error, Equatable {
 			return "“\(JumpURLError.excerpt(raw))” isn't an http(s) link, so there's nothing to open."
 		case .wrongHost(let urlHost, let expectedHost):
 			return "The link is for “\(urlHost)”, but this app is signed in to “\(expectedHost)”, so it can't open it."
-		case .nothingToOpen(_, let host):
+		case .nothingToOpen(let host):
 			return "The link only points at “\(host)”, not at a repository, issue or pull request."
 		}
 	}
@@ -131,12 +88,12 @@ enum JumpURL {
 		let basePath = basePathSegments(of: host)
 		if !basePath.isEmpty {
 			guard segments.starts(with: basePath) else {
-				throw JumpURLError.nothingToOpen(raw: trimmed, host: host)
+				throw JumpURLError.nothingToOpen(host: host)
 			}
 			segments.removeFirst(basePath.count)
 		}
 		guard !segments.isEmpty else {
-			throw JumpURLError.nothingToOpen(raw: trimmed, host: host)
+			throw JumpURLError.nothingToOpen(host: host)
 		}
 
 		guard segments.count >= 2 else {
@@ -250,23 +207,6 @@ enum JumpURL {
 	private static func port(of host: String) -> String? {
 		guard let colon = host.lastIndex(of: ":") else { return nil }
 		return String(host[host.index(after: colon)...])
-	}
-}
-
-/// Everything the app knows about the last "Jump" attempt, so the UI can say
-/// which link was on the clipboard and why it didn't open.
-struct JumpDiagnostics {
-	let raw: String
-	let host: String
-	var target: JumpTarget?
-	var error: JumpURLError?
-
-	var summary: LocalizedStringResource {
-		error?.title ?? "No link on the clipboard"
-	}
-
-	var message: LocalizedStringResource? {
-		error?.message
 	}
 }
 

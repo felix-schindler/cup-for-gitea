@@ -14,32 +14,27 @@ struct HomeView: View {
 	@State private var versionWarning: String?
 	@State private var starredState = LoadState<[Components.Schemas.Repository]>.loading
 	@State private var jumpTarget: JumpTarget?
-	@State private var jumpDiagnostics: JumpDiagnostics?
+	@State private var jumpError: JumpURLError?
 
 	private func jumpToClipboard() {
 		let pasted = UIPasteboard.general.string ?? UIPasteboard.general.url?.absoluteString
 		let host = InstanceManager.selected?.displayURL ?? Network.baseURL.absoluteString
-		var diagnostics = JumpDiagnostics(raw: pasted ?? "", host: host)
 
-		if let pasted, pasted.isNotEmpty {
-			do {
-				diagnostics.target = try JumpURL.parse(pasted, host: host)
-			} catch let error as JumpURLError {
-				diagnostics.error = error
-			} catch {
-				diagnostics.error = .notALink(raw: pasted)
-			}
-		} else {
-			diagnostics.error = .emptyClipboard
-		}
-
-		guard let target = diagnostics.target else {
+		guard let pasted, pasted.isNotEmpty else {
 			HapticFeedback.notify(.warning)
-			jumpDiagnostics = diagnostics
+			jumpError = .emptyClipboard
 			return
 		}
 
-		jumpTarget = target
+		do {
+			jumpTarget = try JumpURL.parse(pasted, host: host)
+		} catch let error as JumpURLError {
+			HapticFeedback.notify(.warning)
+			jumpError = error
+		} catch {
+			HapticFeedback.notify(.warning)
+			jumpError = .notALink(raw: pasted)
+		}
 	}
 
 	private func load() async {
@@ -160,15 +155,15 @@ struct HomeView: View {
 		}.navigationDestination(item: $jumpTarget) { target in
 			jumpDestination(target)
 		}.alert(
-			Text(jumpDiagnostics?.summary ?? "Nothing to open"),
+			Text(jumpError?.title ?? "No link on the clipboard"),
 			isPresented: Binding(
-				get: { jumpDiagnostics != nil },
-				set: { if !$0 { jumpDiagnostics = nil } }
+				get: { jumpError != nil },
+				set: { if !$0 { jumpError = nil } }
 			)
 		) {
 			Button("OK", role: .cancel) {}
 		} message: {
-			if let message = jumpDiagnostics?.message {
+			if let message = jumpError?.message {
 				Text(message)
 			}
 		}.task {
