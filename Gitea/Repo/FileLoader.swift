@@ -136,7 +136,9 @@ struct FileLoader: View {
 	}
 
 	private func resolvePreview(from url: URL) {
-		if isPDF || isVideo {
+		if isPDF || isVideo || Formats.audioFormats.contains(fileExtension)
+			|| Formats.binaryFormats.contains(fileExtension)
+		{
 			image = nil
 			text = nil
 		} else if Formats.imageFormats.contains(fileExtension) {
@@ -152,10 +154,6 @@ struct FileLoader: View {
 		Group {
 			if case .failed(let error) = phase {
 				FailedView(error)
-			} else if Formats.audioFormats.contains(fileExtension) {
-				unavailable("Can't preview this \(fileExtension) audio file", systemImage: "play")
-			} else if Formats.binaryFormats.contains(fileExtension) {
-				unavailable("Can't preview this \(fileExtension) file", systemImage: "doc.zipper")
 			} else if isLoaded, let localURL {
 				if isPDF {
 					PDFPreview(url: localURL)
