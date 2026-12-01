@@ -49,11 +49,11 @@ struct FileLoader: View {
 	}
 
 	private var isPDF: Bool {
-		Formats.pdfFormats.contains(fileExtension)
+		Formats.isPDF(fileExtension)
 	}
 
 	private var isVideo: Bool {
-		Formats.videoFormats.contains(fileExtension)
+		Formats.isVideo(fileExtension)
 	}
 
 	private var isLoaded: Bool {
@@ -64,9 +64,9 @@ struct FileLoader: View {
 	}
 
 	private var icon: String {
-		if Formats.audioFormats.contains(fileExtension) || isVideo {
+		if Formats.isAudio(fileExtension) || isVideo {
 			return "play"
-		} else if Formats.imageFormats.contains(fileExtension) {
+		} else if Formats.isImage(fileExtension) {
 			return "photo"
 		} else if isPDF {
 			return "doc.richtext"
@@ -136,12 +136,12 @@ struct FileLoader: View {
 	}
 
 	private func resolvePreview(from url: URL) {
-		if isPDF || isVideo || Formats.audioFormats.contains(fileExtension)
-			|| Formats.binaryFormats.contains(fileExtension)
+		if isPDF || isVideo || Formats.isAudio(fileExtension)
+			|| Formats.isBinary(fileExtension)
 		{
 			image = nil
 			text = nil
-		} else if Formats.imageFormats.contains(fileExtension) {
+		} else if Formats.isImage(fileExtension) {
 			image = UIImage(contentsOfFile: url.path)
 			text = nil
 		} else {
@@ -192,7 +192,7 @@ struct FileLoader: View {
 	private func preview(_ url: URL) -> some View {
 		if isVideo {
 			VideoPlayer(player: AVPlayer(url: url))
-		} else if Formats.imageFormats.contains(fileExtension) {
+		} else if Formats.isImage(fileExtension) {
 			if let image {
 				Image(uiImage: image)
 					.resizable()
