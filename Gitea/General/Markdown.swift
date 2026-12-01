@@ -8,6 +8,7 @@
 import MarkdownView
 import SwiftUI
 import Textual
+import UIKit
 
 enum MarkdownStyle: String {
 	case raw,
@@ -33,7 +34,7 @@ struct Markdown: View {
 		case .rendered:
 			structured
 		case .html:
-			if content.contains("<") {
+			if content.contains("<"), !hasRelativeImage {
 				HTMLMarkdown(content)
 			} else {
 				structured
@@ -45,6 +46,11 @@ struct Markdown: View {
 		StructuredText(markdown: content)
 			.textual.structuredTextStyle(.gitHub)
 			.textual.textSelection(.enabled)
+	}
+
+	/// The web view has no base URL, so images with relative paths would stay broken.
+	private var hasRelativeImage: Bool {
+		content.range(of: #"!\[[^\]]*\]\((?!https?://)"#, options: .regularExpression) != nil
 	}
 }
 
@@ -66,6 +72,12 @@ private struct HTMLMarkdown: View {
 
 	var body: some View {
 		MarkdownUI(body: content, css: Self.compactCSS, styled: true)
+			.onTouchLink { request in
+				if let url = request.url {
+					UIApplication.shared.open(url)
+				}
+				return false
+			}
 			.onRendered { renderedHeight in
 				if renderedHeight > 0, abs(renderedHeight - height) > 1 {
 					height = renderedHeight
