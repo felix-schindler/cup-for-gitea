@@ -24,6 +24,24 @@ enum FileCache {
 			.appendingPathComponent(safeName)
 	}
 
+	/// Drops earlier downloads of the same file, so a re-download doesn't leave stale copies behind.
+	static func removeOlderCopies(of fileName: String, keeping url: URL) {
+		let keep = url.deletingLastPathComponent().lastPathComponent
+
+		guard
+			let entries = try? FileManager.default.contentsOfDirectory(
+				at: root, includingPropertiesForKeys: nil
+			)
+		else { return }
+
+		for entry in entries where entry.lastPathComponent != keep {
+			let copy = entry.appendingPathComponent(fileName)
+			if FileManager.default.fileExists(atPath: copy.path) {
+				try? FileManager.default.removeItem(at: entry)
+			}
+		}
+	}
+
 	static func purge() {
 		let staleBefore = Date().addingTimeInterval(-24 * 60 * 60)
 

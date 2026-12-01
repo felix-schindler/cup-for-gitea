@@ -33,6 +33,7 @@ enum Downloader {
 		let session = URLSession(configuration: .default, delegate: delegate, delegateQueue: nil)
 		defer { session.finishTasksAndInvalidate() }
 		try await delegate.start(request: request, in: session)
+		FileCache.removeOlderCopies(of: destination.lastPathComponent, keeping: destination)
 		return destination
 	}
 
