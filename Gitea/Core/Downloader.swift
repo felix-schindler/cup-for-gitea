@@ -52,6 +52,7 @@ private final class ProgressDelegate: NSObject, URLSessionDownloadDelegate, @unc
 	private let expectedSize: Int64?
 	private let onProgress: (@MainActor (Int64, Int64) -> Void)?
 	private var continuation: CheckedContinuation<Void, Error>?
+	private var lastReported: Int64 = 0
 
 	init(destination: URL, expectedSize: Int64?, onProgress: (@MainActor (Int64, Int64) -> Void)?) {
 		self.destination = destination
@@ -79,6 +80,10 @@ private final class ProgressDelegate: NSObject, URLSessionDownloadDelegate, @unc
 		// Gitea usually streams chunked without a Content-Length, so fall back to
 		// the size from the contents metadata.
 		let total = totalBytesExpectedToWrite > 0 ? totalBytesExpectedToWrite : (expectedSize ?? -1)
+		// One update per percent (or 256 KB), not per received chunk.
+		let step = max(total / 100, 256 * 1024)
+		guard totalBytesWritten == total || totalBytesWritten - lastReported >= step else { return }
+		lastReported = totalBytesWritten
 		Task { @MainActor in
 			onProgress(totalBytesWritten, total)
 		}
