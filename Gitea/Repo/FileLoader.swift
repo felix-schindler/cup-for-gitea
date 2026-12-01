@@ -160,7 +160,17 @@ struct FileLoader: View {
 	var body: some View {
 		Group {
 			if case .failed(let error) = phase {
-				FailedView(error)
+				VStack(spacing: 12) {
+					FailedView(error)
+					Button {
+						Task {
+							await probe()
+						}
+					} label: {
+						Label("Retry", systemImage: "arrow.clockwise")
+					}
+					.adaptiveButtonStyleProminent()
+				}
 			} else if isLoaded, let localURL {
 				if isPDF {
 					PDFPreview(url: localURL)
