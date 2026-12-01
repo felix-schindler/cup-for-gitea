@@ -18,9 +18,8 @@ struct LanguageUsage: Identifiable, Hashable {
 
 struct HeaderRepoView: View {
 	@State var langs: [String: Swift.Int64]?
-	@State private var starred = false
+	@State private var starred: Bool?
 	@State private var stars: Int64
-	@State private var forks: Int64
 	@State private var error: Error?
 	@State private var forkedRepo: Components.Schemas.Repository?
 	private let repo: Components.Schemas.Repository
@@ -31,7 +30,6 @@ struct HeaderRepoView: View {
 	init(_ repo: Components.Schemas.Repository) {
 		self.repo = repo
 		_stars = State(initialValue: repo.starsCount ?? 0)
-		_forks = State(initialValue: repo.forksCount ?? 0)
 	}
 
 	private func load() async {
@@ -41,10 +39,12 @@ struct HeaderRepoView: View {
 			self.langs = langs.additionalProperties
 		}
 
-		if case .noContent? = try? await Network.shared.client.userCurrentCheckStarring(
+		switch try? await Network.shared.client.userCurrentCheckStarring(
 			path: .init(owner: owner, repo: repoName)
 		) {
-			starred = true
+		case .noContent?: starred = true
+		case .notFound?: starred = false
+		default: break
 		}
 	}
 
@@ -73,7 +73,6 @@ struct HeaderRepoView: View {
 			forkedRepo = try await Network.shared.client.createFork(
 				path: .init(owner: owner, repo: repoName)
 			).accepted.body.json
-			forks += 1
 			HapticFeedback.notify(.success)
 		} catch {
 			self.error = error
@@ -163,17 +162,18 @@ struct HeaderRepoView: View {
 					if let owner = repo.owner {
 						SmallUserView(owner)
 					}
-					AsyncButton(action: { await setStarred(!starred) }, role: nil) {
+					AsyncButton(action: { await setStarred(!(starred ?? false)) }, role: nil) {
 						PillView(
 							verbatim: "\(stars)",
-							systemImage: starred ? "star.fill" : Icons.starred.rawValue
+							systemImage: starred == true ? "star.fill" : Icons.starred.rawValue
 						)
 					}
 					.buttonStyle(.plain)
-					.accessibilityLabel(starred ? "Unstar repository" : "Star repository")
+					.disabled(starred == nil)
+					.accessibilityLabel(starred == true ? "Unstar repository" : "Star repository")
 
 					AsyncButton(action: { await fork() }, role: nil) {
-						PillView(verbatim: "\(forks)", systemImage: Icons.forks.rawValue)
+						PillView(verbatim: "\(repo.forksCount ?? 0)", systemImage: Icons.forks.rawValue)
 					}
 					.buttonStyle(.plain)
 					.accessibilityLabel("Fork repository")
