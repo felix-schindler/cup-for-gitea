@@ -11,6 +11,12 @@ import SwiftUI
 struct GiteaApp: App {
 	@StateObject private var sessionStore = SessionStore.shared
 
+	init() {
+		#if DEBUG
+		JumpURL.selfCheck()
+		#endif
+	}
+
 	var body: some Scene {
 		WindowGroup {
 			if sessionStore.needsSetup {

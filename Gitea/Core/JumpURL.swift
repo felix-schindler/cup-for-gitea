@@ -269,3 +269,38 @@ struct JumpDiagnostics {
 		error?.message
 	}
 }
+
+#if DEBUG
+extension JumpURL {
+	/// Assert-based smoke test for the parser; runs once at launch in debug builds.
+	static func selfCheck() {
+		func expect(_ raw: String, _ expected: JumpTarget?, host: String = "https://git.example.com") {
+			let actual = try? parse(raw, host: host)
+			assert(actual == expected, "JumpURL.parse(\(raw)) → \(String(describing: actual))")
+		}
+
+		expect("https://git.example.com/owner", .namespace("owner"))
+		expect("https://git.example.com/owner/repo", .repository(owner: "owner", repo: "repo"))
+		expect("https://git.example.com/owner/repo/issues/12", .issue(owner: "owner", repo: "repo", index: 12))
+		expect("https://git.example.com/owner/repo/pulls/3", .pullRequest(owner: "owner", repo: "repo", index: 3))
+		expect(
+			"https://git.example.com/owner/repo/releases/tag/v1.0",
+			.route(owner: "owner", repo: "repo", route: .releases(tag: "v1.0")))
+		expect(
+			"https://git.example.com/owner/repo/commit/abc123",
+			.route(owner: "owner", repo: "repo", route: .commit(sha: "abc123")))
+		expect(
+			"https://git.example.com/owner/repo/src/branch/main/docs",
+			.route(owner: "owner", repo: "repo", route: .tree(ref: "main", path: "docs")))
+		expect(
+			"https://git.example.com/owner/repo/actions/runs/7",
+			.route(owner: "owner", repo: "repo", route: .run(7)))
+		expect("https://other.example.com/owner/repo", nil)
+		expect("İşte link: https://git.example.com/owner/repo", .repository(owner: "owner", repo: "repo"))
+		expect(
+			"https://git.example.com/gitea/owner/repo", .repository(owner: "owner", repo: "repo"),
+			host: "https://git.example.com/gitea")
+		expect("https://git.example.com/owner/repo", nil, host: "https://git.example.com/gitea")
+	}
+}
+#endif
