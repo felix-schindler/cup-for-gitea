@@ -31,6 +31,7 @@ struct FileLoader: View {
 	@State private var localURL: URL?
 	@State private var text: String?
 	@State private var image: UIImage?
+	@State private var player: AVPlayer?
 
 	init(owner: String, repo: String, filePath: String, ref: String) {
 		self.owner = owner
@@ -79,6 +80,9 @@ struct FileLoader: View {
 		// Still on disk? Reuse it. This also covers a file that was cleared from
 		// Settings while this screen was open.
 		if let localURL, FileManager.default.fileExists(atPath: localURL.path) {
+			if isVideo, player == nil {
+				player = AVPlayer(url: localURL)
+			}
 			phase = .loaded
 			return
 		}
@@ -86,6 +90,7 @@ struct FileLoader: View {
 		localURL = nil
 		image = nil
 		text = nil
+		player = nil
 		phase = .loading
 
 		do {
@@ -131,11 +136,13 @@ struct FileLoader: View {
 			localURL = nil
 			image = nil
 			text = nil
+			player = nil
 			phase = .failed(error)
 		}
 	}
 
 	private func resolvePreview(from url: URL) {
+		player = isVideo ? AVPlayer(url: url) : nil
 		if isPDF || isVideo || Formats.isAudio(fileExtension)
 			|| Formats.isBinary(fileExtension)
 		{
@@ -191,7 +198,11 @@ struct FileLoader: View {
 	@ViewBuilder
 	private func preview(_ url: URL) -> some View {
 		if isVideo {
-			VideoPlayer(player: AVPlayer(url: url))
+			if let player {
+				VideoPlayer(player: player)
+			} else {
+				unavailable("Can't preview this \(fileExtension) file", systemImage: "play")
+			}
 		} else if Formats.isImage(fileExtension) {
 			if let image {
 				Image(uiImage: image)
