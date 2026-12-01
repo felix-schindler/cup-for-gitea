@@ -307,7 +307,7 @@ struct FullRepoView: View {
 					Section {
 						DownloadArchiveButton(
 							url: Network.baseURL.appending(
-								path: "api/v1/repos/\(owner)/\(repoName)/archive/\(defaultBranch).zip"),
+								path: "api/v1/repos/\(owner)/\(repoName)/archive/refs/heads/\(defaultBranch).zip"),
 							fileName: "\(repoName).zip"
 						) {
 							Label("Download archive", systemImage: "doc.zipper")
