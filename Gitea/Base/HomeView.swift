@@ -160,7 +160,7 @@ struct HomeView: View {
 		}.navigationDestination(item: $jumpTarget) { target in
 			jumpDestination(target)
 		}.alert(
-			jumpDiagnostics?.summary ?? "",
+			Text(jumpDiagnostics?.summary ?? "Nothing to open"),
 			isPresented: Binding(
 				get: { jumpDiagnostics != nil },
 				set: { if !$0 { jumpDiagnostics = nil } }

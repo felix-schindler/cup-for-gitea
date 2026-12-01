@@ -79,7 +79,7 @@ enum JumpURLError: Error, Equatable {
 	case wrongHost(urlHost: String, expectedHost: String)
 	case nothingToOpen(raw: String, host: String)
 
-	var title: String {
+	var title: LocalizedStringResource {
 		switch self {
 		case .emptyClipboard, .notALink:
 			return "No link on the clipboard"
@@ -90,7 +90,7 @@ enum JumpURLError: Error, Equatable {
 		}
 	}
 
-	var message: String {
+	var message: LocalizedStringResource {
 		switch self {
 		case .emptyClipboard:
 			return "Nothing was on the clipboard. Copy a Gitea link, then try again."
@@ -261,11 +261,11 @@ struct JumpDiagnostics {
 	var target: JumpTarget?
 	var error: JumpURLError?
 
-	var summary: String {
-		error?.title ?? target?.describeTarget ?? "Nothing to open"
+	var summary: LocalizedStringResource {
+		error?.title ?? "No link on the clipboard"
 	}
 
-	var message: String? {
+	var message: LocalizedStringResource? {
 		error?.message
 	}
 }
