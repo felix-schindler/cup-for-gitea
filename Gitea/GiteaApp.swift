@@ -13,7 +13,7 @@ struct GiteaApp: App {
 
 	init() {
 		#if DEBUG
-		JumpURL.selfCheck()
+			JumpURL.selfCheck()
 		#endif
 	}
 
