@@ -40,6 +40,7 @@ struct FullRepoView: View {
 				).ok.body.json.dirContents ?? []
 
 			var files: [SpecialFile] = []
+			var failure: Error?
 			for (name, prefix) in [("README", "README"), ("LICENSE", "LICENSE"), ("CONTRIBUTING", "CONTRIBUTING")] {
 				guard
 					let entry = entries.first(where: {
@@ -48,18 +49,24 @@ struct FullRepoView: View {
 					let path = entry.path
 				else { continue }
 
-				let response = try? await Network.shared.client.repoGetRawFile(
-					.init(path: .init(owner: owner, repo: repoName, filepath: "\(defaultBranch)/\(path)"))
-				)
-				if case .ok(let ok) = response,
-					let content = try? await String(collecting: ok.body.plainText, upTo: 2 * 1024 * 1024)
-				{
-					files.append(SpecialFile(name: name, content: content, showsImages: name != "LICENSE"))
+				do {
+					let response = try await Network.shared.client.repoGetRawFile(
+						.init(path: .init(owner: owner, repo: repoName, filepath: "\(defaultBranch)/\(path)"))
+					)
+					if case .ok(let ok) = response,
+						let content = try await String(collecting: ok.body.plainText, upTo: 2 * 1024 * 1024)
+					{
+						files.append(SpecialFile(name: name, content: content, showsImages: name != "LICENSE"))
+					}
+				} catch is CancellationError {
+					throw CancellationError()
+				} catch {
+					failure = error
 				}
 			}
 
 			specialFiles = files
-			readmeError = nil
+			readmeError = files.isEmpty ? failure : nil
 		} catch is CancellationError {
 			// .task(id:) retry restarted this; ignore.
 		} catch {
