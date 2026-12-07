@@ -73,7 +73,6 @@ struct NewPullRequestView: View {
 				body: .json(
 					.init(
 						allowMaintainerEdit: allowMaintainerEdit,
-						assignee: assignees.first ?? "",
 						assignees: assignees,
 						base: baseBranch,
 						body: bodyText,

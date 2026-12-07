@@ -291,7 +291,7 @@ struct IssueView: View {
 						owner: item.data.displayOwner, repo: item.data.displayRepo, index: item.data.displayNumber),
 					body: .json(
 						.init(
-							assignee: "", assignees: [], body: issue.body,
+							assignees: [], body: issue.body,
 							contentVersion: issue.contentVersion, dueDate: issue.dueDate,
 							milestone: issue.milestone?.id ?? 0, ref: issue.ref,
 							state: "closed", title: issue.title, unsetDueDate: issue.dueDate == nil
@@ -316,7 +316,7 @@ struct IssueView: View {
 						owner: item.data.displayOwner, repo: item.data.displayRepo, index: item.data.displayNumber),
 					body: .json(
 						.init(
-							assignee: "", assignees: [], body: issue.body,
+							assignees: [], body: issue.body,
 							contentVersion: issue.contentVersion, dueDate: issue.dueDate,
 							milestone: issue.milestone?.id ?? 0, ref: "",
 							state: "open", title: issue.title, unsetDueDate: issue.dueDate == nil
@@ -515,7 +515,6 @@ struct IssueView: View {
 		guard case .pullRequest(let pr) = item else { return }
 		let body = Components.Schemas.EditPullRequestOption(
 			allowMaintainerEdit: pr.allowMaintainerEdit,
-			assignee: pr.assignee?.login ?? "",
 			assignees: pr.assignees?.compactMap(\.login) ?? [],
 			base: pr.base?.ref ?? "",
 			body: pr.body,

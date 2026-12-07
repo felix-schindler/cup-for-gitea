@@ -112,7 +112,6 @@ struct NewRepoMigrationView: View {
 						repoName: repoName,
 						repoOwner: repoOwner,
 						service: service,
-						uid: 0,
 						wiki: wiki
 					))
 			).created
