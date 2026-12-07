@@ -19,7 +19,7 @@ Generated `Types.swift`/`Client.swift` are **not committed**; never hand-edit th
 
 ## Releases
 
-Push tag `vX.Y.Z` → `.github/workflows/release.yml` + `.gitea/workflows/release.yml` create releases with body from `changelogs/vX.Y.Z.md`. Release process: bump version in Xcode → add `changelogs/vX.Y.Z.md` → tag and push. Commit convention (from git log): `fix(scope):`, `feat(scope):`, `imp(scope):`, `chore:`, `refactor:`.
+Push tag `vX.Y.Z` → `.github/workflows/release.yml` creates the release with body from `changelogs/vX.Y.Z.md` (Gitea Actions runs `.github/workflows` too; there is no `.gitea/workflows` copy). Release process: bump version in Xcode → add `changelogs/vX.Y.Z.md` → tag and push. Commit convention (from git log): `fix(scope):`, `feat(scope):`, `imp(scope):`, `chore:`, `refactor:`.
 
 ## Repo layout
 
