@@ -53,9 +53,8 @@ struct FullRepoView: View {
 					let response = try await Network.shared.client.repoGetRawFile(
 						.init(path: .init(owner: owner, repo: repoName, filepath: "\(defaultBranch)/\(path)"))
 					)
-					if case .ok(let ok) = response,
+					if case .ok(let ok) = response {
 						let content = try await String(collecting: ok.body.plainText, upTo: 2 * 1024 * 1024)
-					{
 						files.append(SpecialFile(name: name, content: content, showsImages: name != "LICENSE"))
 					}
 				} catch is CancellationError {
