@@ -71,7 +71,8 @@ struct HeaderRepoView: View {
 	private func fork() async {
 		do {
 			forkedRepo = try await Network.shared.client.createFork(
-				path: .init(owner: owner, repo: repoName)
+				path: .init(owner: owner, repo: repoName),
+				body: .json(.init())
 			).accepted.body.json
 			HapticFeedback.notify(.success)
 		} catch {
@@ -163,19 +164,19 @@ struct HeaderRepoView: View {
 						SmallUserView(owner)
 					}
 					AsyncButton(action: { await setStarred(!(starred ?? false)) }, role: nil) {
-						PillView(
-							verbatim: "\(stars)",
+						Label(
+							"\(stars)",
 							systemImage: starred == true ? "star.fill" : Icons.starred.rawValue
 						)
 					}
-					.buttonStyle(.plain)
+					.adaptiveButtonStyle()
 					.disabled(starred == nil)
 					.accessibilityLabel(starred == true ? "Unstar repository" : "Star repository")
 
 					AsyncButton(action: { await fork() }, role: nil) {
-						PillView(verbatim: "\(repo.forksCount ?? 0)", systemImage: Icons.forks.rawValue)
+						Label("\(repo.forksCount ?? 0)", systemImage: Icons.forks.rawValue)
 					}
-					.buttonStyle(.plain)
+					.adaptiveButtonStyle()
 					.accessibilityLabel("Fork repository")
 
 					PillView(verbatim: "\(repo.watchersCount ?? 0)", systemImage: Icons.watchers.rawValue)
